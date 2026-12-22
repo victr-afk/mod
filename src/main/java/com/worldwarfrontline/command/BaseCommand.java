@@ -26,13 +26,13 @@ public class BaseCommand {
         event.getDispatcher().register(root);
     }
 
-    private net.minecraft.commands.Commands.LiteralArgumentBuilder<CommandSourceStack> faction(String name, boolean blue) {
+    private com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> faction(String name, boolean blue) {
         return Commands.literal(name)
             .then(type("hq", blue)).then(type("barracks", blue))
             .then(type("hospital", blue)).then(type("warehouse", blue));
     }
 
-    private net.minecraft.commands.Commands.LiteralArgumentBuilder<CommandSourceStack> type(String type, boolean blue) {
+    private com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> type(String type, boolean blue) {
         return Commands.literal(type).executes(c -> {
             if (!(c.getSource().getLevel() instanceof ServerLevel level)) return 0;
             BlockPos pos = BlockPos.containing(c.getSource().getPosition());

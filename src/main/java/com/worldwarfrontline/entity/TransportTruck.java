@@ -110,7 +110,7 @@ public class TransportTruck extends PathfinderMob {
 
     @Override public boolean isVehicle() { return true; }
 
-    @Override public int getMaxPassengers() { return 7; }
+    public int getMaxPassengers() { return 7; }
 
     @Override protected boolean canAddPassenger(net.minecraft.world.entity.Entity passenger) {
         return getPassengers().size() < getMaxPassengers();
