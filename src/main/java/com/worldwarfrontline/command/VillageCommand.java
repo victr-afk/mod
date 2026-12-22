@@ -17,13 +17,13 @@ public class VillageCommand {
             .then(Commands.literal("village").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("register")
                     .then(Commands.argument("name", StringArgumentType.word())
-                        .executes(c -> register(c.getSource().getLevel() instanceof ServerLevel l ? l : null,
+                        .executes(c -> register(c.getSource().getLevel(),
                             c.getSource(), StringArgumentType.getString(c, "name"), 24))
                         .then(Commands.argument("population", IntegerArgumentType.integer(0, 10000))
-                            .executes(c -> register(c.getSource().getLevel() instanceof ServerLevel l ? l : null,
+                            .executes(c -> register(c.getSource().getLevel(),
                                 c.getSource(), StringArgumentType.getString(c, "name"), IntegerArgumentType.getInteger(c, "population"))))))
                 .then(Commands.literal("list").executes(c -> {
-                    if (!(c.getSource().getLevel() instanceof ServerLevel level)) return 0;
+                    ServerLevel level = c.getSource().getLevel();
                     var villages = VillageData.get(level).getVillages();
                     if (villages.isEmpty()) c.getSource().sendSuccess(() -> Component.literal("No villages registered. Use /wwf village register <name> [population]."), false);
                     for (var v : villages) c.getSource().sendSuccess(() -> Component.literal(v.name() + " | population=" + v.population() + " | owner=" + (v.owner() == 1 ? "BLUE" : v.owner() == -1 ? "RED" : "CONTESTED") + " | evacuating=" + v.evacuating() + " | " + v.x() + ", " + v.y() + ", " + v.z()), false);

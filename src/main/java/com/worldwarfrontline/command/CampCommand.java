@@ -21,18 +21,18 @@ public class CampCommand {
                 .then(Commands.literal("create")
                     .then(Commands.argument("name", StringArgumentType.word())
                         .then(Commands.argument("capacity", IntegerArgumentType.integer(1, 5000))
-                            .executes(c -> create(c.getSource().getLevel() instanceof ServerLevel l ? l : null,
+                            .executes(c -> create(c.getSource().getLevel(),
                                 c.getSource(), StringArgumentType.getString(c, "name"), IntegerArgumentType.getInteger(c, "capacity"))))))
                 .then(Commands.literal("build")
                     .then(Commands.argument("name", StringArgumentType.word())
-                        .executes(c -> build(c.getSource().getLevel() instanceof ServerLevel l ? l : null,
+                        .executes(c -> build(c.getSource().getLevel(),
                             c.getSource(), StringArgumentType.getString(c, "name")))))
                 .then(Commands.literal("spawn")
                     .then(Commands.argument("name", StringArgumentType.word())
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
-                            .executes(c -> spawn(c.getSource().getLevel() instanceof ServerLevel l ? l : null,
+                            .executes(c -> spawn(c.getSource().getLevel(),
                                 c.getSource(), StringArgumentType.getString(c, "name"), IntegerArgumentType.getInteger(c, "count"))))))
-                .then(Commands.literal("list").executes(c -> list(c.getSource().getLevel() instanceof ServerLevel l ? l : null, c.getSource())))));
+                .then(Commands.literal("list").executes(c -> list(c.getSource().getLevel(), c.getSource())))));
     }
 
     private int create(ServerLevel level, net.minecraft.commands.CommandSourceStack source, String name, int capacity) {

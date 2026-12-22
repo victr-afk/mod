@@ -24,8 +24,6 @@ public class WorldWarFrontline {
         MinecraftForge.EVENT_BUS.register(new com.worldwarfrontline.command.BaseCommand());
         MinecraftForge.EVENT_BUS.register(new com.worldwarfrontline.command.VillageCommand());
         MinecraftForge.EVENT_BUS.register(new com.worldwarfrontline.command.CampCommand());
-        MinecraftForge.EVENT_BUS.register(new com.worldwarfrontline.command.CapitalCommand());
-        MinecraftForge.EVENT_BUS.register(new com.worldwarfrontline.command.CampaignCommand());
     }
 
     private void createAttributes(EntityAttributeCreationEvent event) {

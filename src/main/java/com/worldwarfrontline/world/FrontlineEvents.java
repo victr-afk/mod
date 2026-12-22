@@ -34,23 +34,6 @@ public class FrontlineEvents {
             }
         }
         FrontlineData data = FrontlineData.get(level);
-        if (data.markInitialForcesDeployed()) {
-            // Seed both armies once so the strategic AI can begin operating in a fresh world.
-            spawnInitialSquad(level, -10, true);
-            spawnInitialSquad(level, 10, false);
-
-            // One-time automatic campaign setup: rear depots and settlements on both sides.
-            BlockPos blueDepot = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(-96, 0, 0));
-            BlockPos redDepot = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(96, 0, 0));
-            DepotData.get(level).add(new DepotData.Depot(blueDepot.getX(), blueDepot.getY(), blueDepot.getZ(), true));
-            DepotData.get(level).add(new DepotData.Depot(redDepot.getX(), redDepot.getY(), redDepot.getZ(), false));
-            BlockPos blueVillage = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(-64, 0, 12));
-            BlockPos redVillage = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(64, 0, -12));
-            VillageData.get(level).register("Bluefield", blueVillage, 24);
-            VillageData.get(level).register("Redfield", redVillage, 24);
-            TrenchBuilder.buildLine(level, -10, 0, 24);
-            TrenchBuilder.buildLine(level, 10, 0, 24);
-        }
         VillageData.get(level).tick(level, data.getFrontX());
         if (data.tickAndShouldAdvance()) {
             // A push requires fuel, ammunition and food from both rear areas.
@@ -66,11 +49,6 @@ public class FrontlineEvents {
             spawnSquadIfNeeded(level, frontX, true);
             spawnSquadIfNeeded(level, frontX, false);
             spawnCiviliansAndEvacuate(level, frontX);
-            String victor = CapitalData.get(level).checkVictory(frontX);
-            if (!victor.isEmpty()) {
-                level.getServer().getPlayerList().broadcastSystemMessage(
-                    net.minecraft.network.chat.Component.literal("[WWF] " + victor + " ARMY CAPTURED THE ENEMY CAPITAL. CAMPAIGN WON!"), false);
-            }
         }
     }
 
@@ -98,19 +76,6 @@ public class FrontlineEvents {
                         new BlockPos(frontX + 80, 0, (int)civilian.getZ() + 30));
                 civilian.beginEvacuation(new net.minecraft.world.phys.Vec3(safe.getX() + 0.5, safe.getY(), safe.getZ() + 0.5));
             }
-        }
-    }
-
-    private void spawnInitialSquad(ServerLevel level, int centerX, boolean blue) {
-        for (int i = 0; i < 4; i++) {
-            int x = centerX + level.random.nextInt(9) - 4;
-            int z = level.random.nextInt(17) - 8;
-            BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-            FrontlineSoldier soldier = ModEntities.FRONTLINE_SOLDIER.get().create(level);
-            if (soldier == null) continue;
-            soldier.setBlueFaction(blue);
-            soldier.moveTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, level.random.nextFloat() * 360F, 0F);
-            level.addFreshEntity(soldier);
         }
     }
 

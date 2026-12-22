@@ -1,65 +1,101 @@
 package com.worldwarfrontline.command;
 
-import com.worldwarfrontline.entity.TransportTruck;
+import com.mojang.brigadier.CommandDispatcher;
 import com.worldwarfrontline.registry.ModEntities;
-import com.worldwarfrontline.world.DepotData;
+import com.worldwarfrontline.entity.TransportTruck;
 import com.worldwarfrontline.world.FrontlineData;
-import com.worldwarfrontline.world.SupplyData;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgumentType;
+import com.worldwarfrontline.world.SupplyData;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class MobilizationCommand {
-    @SubscribeEvent public void register(RegisterCommandsEvent event) {
-        var d = event.getDispatcher();
-        d.register(Commands.literal("wwf").then(Commands.literal("mobilize").executes(c -> {
-            if (!(c.getSource().getLevel() instanceof ServerLevel level) || c.getSource().getEntity() == null) return 0;
-            BlockPos p = BlockPos.containing(c.getSource().getPosition());
-            BlockPos spawn = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.offset(3, 0, 0));
-            TransportTruck truck = ModEntities.TRANSPORT_TRUCK.get().create(level);
-            if (truck == null) return 0;
-            truck.moveTo(spawn.getX() + .5, spawn.getY(), spawn.getZ() + .5, c.getSource().getRotation().y, 0);
-            truck.dispatchToFront(FrontlineData.get(level).getFrontX()); level.addFreshEntity(truck);
-            c.getSource().sendSuccess(() -> Component.literal("Mobilization truck dispatched. Right-click it to board."), false); return 1;
-        })));
-        d.register(Commands.literal("wwf").then(Commands.literal("supply").executes(c -> {
-            if (!(c.getSource().getLevel() instanceof ServerLevel level)) return 0;
-            SupplyData s = SupplyData.get(level);
-            c.getSource().sendSuccess(() -> Component.literal("Army supplies | Blue: " + s.getBlue() + " | Red: " + s.getRed()), false); return 1;
-        }).then(Commands.literal("add").requires(s -> s.hasPermission(2))
-            .then(Commands.literal("blue").then(Commands.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 1000)).executes(c -> addSupply(c.getSource().getLevel() instanceof ServerLevel l ? l : null, c.getSource(), true, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "amount")))))
-            .then(Commands.literal("red").then(Commands.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 1000)).executes(c -> addSupply(c.getSource().getLevel() instanceof ServerLevel l ? l : null, c.getSource(), false, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "amount"))))))));
-        d.register(Commands.literal("wwf").then(Commands.literal("depot").requires(s -> s.hasPermission(2))
-            .then(Commands.literal("set").then(Commands.literal("blue").executes(c -> setDepot(c.getSource().getLevel() instanceof ServerLevel l ? l : null, c.getSource(), true)))
-                .then(Commands.literal("red").executes(c -> setDepot(c.getSource().getLevel() instanceof ServerLevel l ? l : null, c.getSource(), false))))
-            .then(Commands.literal("list").executes(c -> {
-                if (!(c.getSource().getLevel() instanceof ServerLevel level)) return 0;
-                var depots = DepotData.get(level).getDepots();
-                c.getSource().sendSuccess(() -> Component.literal("Registered depots: " + depots.size() + " | " + depots), false); return depots.size();
-            }))));
-        d.register(Commands.literal("wwf").then(Commands.literal("barrage").requires(s -> s.hasPermission(2)).executes(c -> {
-            if (!(c.getSource().getLevel() instanceof ServerLevel level)) return 0;
-            BlockPos target = BlockPos.containing(c.getSource().getPosition());
-            int[][] offsets = {{0, 0}, {3, 2}, {-3, -2}};
-            for (int[] offset : offsets) {
-                BlockPos impact = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.offset(offset[0], 0, offset[1]));
-                level.explode(null, impact.getX() + .5, impact.getY() + .2, impact.getZ() + .5, 2.2F, Level.ExplosionInteraction.NONE);
-            }
-            c.getSource().sendSuccess(() -> Component.literal("Artillery barrage fired. Terrain damage is disabled."), false); return 1;
-        })));
-    }
-    private int addSupply(ServerLevel level, net.minecraft.commands.CommandSourceStack source, boolean blue, int amount) {
-        if (level == null) return 0; SupplyData.get(level).add(blue, amount);
-        source.sendSuccess(() -> Component.literal("Added " + amount + " supplies to " + (blue ? "Blue" : "Red") + " Army."), true); return 1;
-    }
-    private int setDepot(ServerLevel level, net.minecraft.commands.CommandSourceStack source, boolean blue) {
-        if (level == null) return 0; BlockPos p = BlockPos.containing(source.getPosition());
-        DepotData.get(level).add(new DepotData.Depot(p.getX(), p.getY(), p.getZ(), blue));
-        source.sendSuccess(() -> Component.literal((blue ? "Blue" : "Red") + " rear depot registered at " + p.toShortString() + ". Convoys depart every 6,000 loaded ticks."), true); return 1;
+    @SubscribeEvent
+    public void register(RegisterCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+        dispatcher.register(Commands.literal("wwf")
+            .then(Commands.literal("mobilize").executes(context -> {
+                CommandSourceStack source = context.getSource();
+                ServerLevel level = source.getLevel();
+                if (source.getEntity() == null) return 0;
+                BlockPos playerPos = BlockPos.containing(source.getPosition());
+                BlockPos spawn = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, playerPos.offset(3, 0, 0));
+                TransportTruck truck = ModEntities.TRANSPORT_TRUCK.get().create(level);
+                if (truck == null) return 0;
+                truck.moveTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, source.getRotation().y, 0);
+                truck.dispatchToFront(FrontlineData.get(level).getFrontX());
+                level.addFreshEntity(truck);
+                source.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Mobilization: a transport truck has arrived. Right-click it to board."), false);
+                return 1;
+            }))
+            .then(Commands.literal("supply").executes(context -> {
+                CommandSourceStack source = context.getSource();
+                ServerLevel level = source.getLevel();
+                SupplyData supplies = SupplyData.get(level);
+                source.sendSuccess(() -> net.minecraft.network.chat.Component.literal(
+                        "Army supplies | Blue: " + supplies.getBlue() + " | Red: " + supplies.getRed()
+                        + " | Each front advance costs 5 supplies per army."), false);
+                return 1;
+            }).then(Commands.literal("add").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("blue").then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000)).executes(context -> {
+                    ServerLevel level = context.getSource().getLevel();
+                    int amount = IntegerArgumentType.getInteger(context, "amount");
+                    SupplyData.get(level).add(true, amount);
+                    context.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Added " + amount + " supplies to Blue Army."), true);
+                    return 1;
+                })))
+                .then(Commands.literal("red").then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000)).executes(context -> {
+                    ServerLevel level = context.getSource().getLevel();
+                    int amount = IntegerArgumentType.getInteger(context, "amount");
+                    SupplyData.get(level).add(false, amount);
+                    context.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Added " + amount + " supplies to Red Army."), true);
+                    return 1;
+                }))))
+            .then(Commands.literal("depot").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("set")
+                    .then(Commands.literal("blue").executes(context -> {
+                        CommandSourceStack source = context.getSource();
+                        ServerLevel level = source.getLevel();
+                        BlockPos pos = BlockPos.containing(source.getPosition());
+                        com.worldwarfrontline.world.DepotData.get(level).add(new com.worldwarfrontline.world.DepotData.Depot(pos.getX(), pos.getY(), pos.getZ(), true));
+                        source.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Blue rear depot registered at " + pos.toShortString() + ". Convoys depart every 6,000 loaded ticks."), true);
+                        return 1;
+                    }))
+                    .then(Commands.literal("red").executes(context -> {
+                        CommandSourceStack source = context.getSource();
+                        ServerLevel level = source.getLevel();
+                        BlockPos pos = BlockPos.containing(source.getPosition());
+                        com.worldwarfrontline.world.DepotData.get(level).add(new com.worldwarfrontline.world.DepotData.Depot(pos.getX(), pos.getY(), pos.getZ(), false));
+                        source.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Red rear depot registered at " + pos.toShortString() + ". Convoys depart every 6,000 loaded ticks."), true);
+                        return 1;
+                    })))
+                .then(Commands.literal("list").executes(context -> {
+                    CommandSourceStack source = context.getSource();
+                    ServerLevel level = source.getLevel();
+                    var depots = com.worldwarfrontline.world.DepotData.get(level).getDepots();
+                    source.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Registered depots: " + depots.size() + " | " + depots), false);
+                    return depots.size();
+                })))
+            .then(Commands.literal("barrage").requires(source -> source.hasPermission(2)).executes(context -> {
+                CommandSourceStack source = context.getSource();
+                ServerLevel level = source.getLevel();
+                BlockPos target = BlockPos.containing(source.getPosition());
+                // Gameplay-only artillery effect: damages entities but deliberately leaves blocks intact.
+                double[][] offsets = {{0, 0}, {3, 2}, {-3, -2}};
+                for (double[] offset : offsets) {
+                    BlockPos impact = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                            target.offset((int) offset[0], 0, (int) offset[1]));
+                    level.explode(null, impact.getX() + 0.5, impact.getY() + 0.2, impact.getZ() + 0.5,
+                            2.2F, Level.ExplosionInteraction.NONE);
+                }
+                source.sendSuccess(() -> net.minecraft.network.chat.Component.literal("Artillery barrage fired. Terrain damage is disabled."), false);
+                return 1;
+            })));
     }
 }

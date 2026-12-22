@@ -47,7 +47,7 @@ public class FrontlineSoldier extends PathfinderMob {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, FrontlineSoldier.class, 10, true, false,
-            target -> target instanceof FrontlineSoldier other && other.isAlive() && other.isBlueFaction() != this.isBlueFaction()));
+            target -> target.isAlive() && target.isBlueFaction() != this.isBlueFaction()));
     }
 
 

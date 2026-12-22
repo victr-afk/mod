@@ -4,7 +4,6 @@ import com.worldwarfrontline.WorldWarFrontline;
 import com.worldwarfrontline.client.model.PlaneModel;
 import com.worldwarfrontline.client.model.TankModel;
 import com.worldwarfrontline.client.model.TruckModel;
-import com.worldwarfrontline.client.model.SoldierVillagerModel;
 import com.worldwarfrontline.registry.ModEntities;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -19,8 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = WorldWarFrontline.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ModClientEvents {
-    private static final ResourceLocation SOLDIER_BLUE_TEXTURE = new ResourceLocation("minecraft", "textures/entity/villager/villager.png");
-    private static final ResourceLocation SOLDIER_RED_TEXTURE = new ResourceLocation("minecraft", "textures/entity/zombie_villager/zombie_villager.png");
+    private static final ResourceLocation SOLDIER_TEXTURE = new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
     private static final ResourceLocation CIVILIAN_TEXTURE = new ResourceLocation("minecraft", "textures/entity/villager/villager.png");
 
     @SubscribeEvent
@@ -28,7 +26,6 @@ public class ModClientEvents {
         event.registerLayerDefinition(TankModel.LAYER, TankModel::createBodyLayer);
         event.registerLayerDefinition(PlaneModel.LAYER, PlaneModel::createBodyLayer);
         event.registerLayerDefinition(TruckModel.LAYER, TruckModel::createBodyLayer);
-        event.registerLayerDefinition(SoldierVillagerModel.LAYER, SoldierVillagerModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -59,12 +56,8 @@ public class ModClientEvents {
         CivilianRenderer(EntityRendererProvider.Context context) { super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F); }
         @Override public ResourceLocation getTextureLocation(com.worldwarfrontline.entity.Civilian entity) { return CIVILIAN_TEXTURE; }
     }
-    private static class SoldierRenderer extends MobRenderer<com.worldwarfrontline.entity.FrontlineSoldier, SoldierVillagerModel> {
-        SoldierRenderer(EntityRendererProvider.Context context) {
-            super(context, new SoldierVillagerModel(context.bakeLayer(SoldierVillagerModel.LAYER)), 0.5F);
-        }
-        @Override public ResourceLocation getTextureLocation(com.worldwarfrontline.entity.FrontlineSoldier entity) {
-            return entity.isBlueFaction() ? SOLDIER_BLUE_TEXTURE : SOLDIER_RED_TEXTURE;
-        }
+    private static class SoldierRenderer extends HumanoidMobRenderer<com.worldwarfrontline.entity.FrontlineSoldier, HumanoidModel<com.worldwarfrontline.entity.FrontlineSoldier>> {
+        SoldierRenderer(EntityRendererProvider.Context context) { super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F); }
+        @Override public ResourceLocation getTextureLocation(com.worldwarfrontline.entity.FrontlineSoldier entity) { return SOLDIER_TEXTURE; }
     }
 }

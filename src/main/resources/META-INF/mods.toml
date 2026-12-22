@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="MIT"
 [[mods]]
 modId="worldwarfrontline"
-version="2.3.0"
+version="2.1.0"
 displayName="World War Frontline"
 authors="WorldWarFrontline"
 description='''A fictional World War II inspired sandbox with autonomous factions, soldiers and a shifting frontline.'''

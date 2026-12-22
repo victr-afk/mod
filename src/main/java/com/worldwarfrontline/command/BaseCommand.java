@@ -18,7 +18,7 @@ public class BaseCommand {
                 .then(faction("blue", true))
                 .then(faction("red", false)))
             .then(Commands.literal("list").executes(c -> {
-                if (!(c.getSource().getLevel() instanceof ServerLevel level)) return 0;
+                ServerLevel level = c.getSource().getLevel();
                 var bases = BaseData.get(level).getBases();
                 c.getSource().sendSuccess(() -> Component.literal("Registered strategic bases: " + bases.size() + " | " + bases), false);
                 return bases.size();
@@ -26,15 +26,15 @@ public class BaseCommand {
         event.getDispatcher().register(root);
     }
 
-    private com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> faction(String name, boolean blue) {
+    private net.minecraft.commands.Commands.LiteralArgumentBuilder<CommandSourceStack> faction(String name, boolean blue) {
         return Commands.literal(name)
             .then(type("hq", blue)).then(type("barracks", blue))
             .then(type("hospital", blue)).then(type("warehouse", blue));
     }
 
-    private com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> type(String type, boolean blue) {
+    private net.minecraft.commands.Commands.LiteralArgumentBuilder<CommandSourceStack> type(String type, boolean blue) {
         return Commands.literal(type).executes(c -> {
-            if (!(c.getSource().getLevel() instanceof ServerLevel level)) return 0;
+            ServerLevel level = c.getSource().getLevel();
             BlockPos pos = BlockPos.containing(c.getSource().getPosition());
             BaseData.get(level).add(new BaseData.Base(pos.getX(), pos.getY(), pos.getZ(), blue, type));
             c.getSource().sendSuccess(() -> Component.literal((blue ? "Blue " : "Red ") + type + " registered at " + pos.toShortString()), true);

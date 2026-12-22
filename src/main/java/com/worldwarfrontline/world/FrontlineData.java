@@ -8,14 +8,12 @@ public class FrontlineData extends SavedData {
     private int frontX;
     private int direction = 1;
     private long ticks;
-    private boolean initialForcesDeployed;
 
     public static FrontlineData load(CompoundTag tag) {
         FrontlineData data = new FrontlineData();
         data.frontX = tag.getInt("FrontX");
         data.direction = tag.contains("Direction") ? tag.getInt("Direction") : 1;
         data.ticks = tag.getLong("Ticks");
-        data.initialForcesDeployed = tag.getBoolean("InitialForcesDeployed");
         if (data.direction == 0) data.direction = 1;
         return data;
     }
@@ -24,7 +22,6 @@ public class FrontlineData extends SavedData {
         tag.putInt("FrontX", frontX);
         tag.putInt("Direction", direction);
         tag.putLong("Ticks", ticks);
-        tag.putBoolean("InitialForcesDeployed", initialForcesDeployed);
         return tag;
     }
 
@@ -33,7 +30,6 @@ public class FrontlineData extends SavedData {
     }
 
     public int getFrontX() { return frontX; }
-    public boolean markInitialForcesDeployed() { if (initialForcesDeployed) return false; initialForcesDeployed = true; setDirty(); return true; }
     public void advance() {
         frontX += direction * 8;
         if (frontX >= 128) { frontX = 128; direction = -1; }

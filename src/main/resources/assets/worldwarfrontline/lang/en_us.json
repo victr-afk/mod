@@ -1,5 +1,5 @@
 {
-  "item.worldwarfrontline.tank_shell": "Tank Shell",
+  "item.worldwarfrontline.tank_shell": "Tank Cannon Shell",
   "item.worldwarfrontline.aircraft_bomb": "Aircraft Bomb",
   "item.worldwarfrontline.service_rifle": "Service Rifle",
   "item.worldwarfrontline.submachine_gun": "Submachine Gun",
@@ -7,6 +7,6 @@
   "entity.worldwarfrontline.tank": "Armoured Tank",
   "entity.worldwarfrontline.recon_plane": "Reconnaissance Aircraft",
   "entity.worldwarfrontline.transport_truck": "Military Transport Truck",
-  "entity.worldwarfrontline.frontline_soldier": "Infantry Villager",
-  "entity.worldwarfrontline.civilian": "Civilian Villager"
+  "entity.worldwarfrontline.frontline_soldier": "Frontline Soldier",
+  "entity.worldwarfrontline.civilian": "Civilian"
 }
