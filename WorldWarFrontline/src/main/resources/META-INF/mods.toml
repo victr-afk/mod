@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+[[mods]]
+modId="worldwarfrontline"
+version="2.1.0"
+displayName="World War Frontline"
+authors="WorldWarFrontline"
+description='''A fictional World War II inspired sandbox with autonomous factions, soldiers and a shifting frontline.'''
+[[dependencies.worldwarfrontline]]
+modId="forge"
+mandatory=true
+versionRange="[47.2.0,]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.worldwarfrontline]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
